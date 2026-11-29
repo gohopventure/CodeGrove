@@ -17,3 +17,5 @@ TestResults/
 .env.local
 .cg-transfer/
 _to_delete/
+# Built by deploy/package.sh
+deploy/out/

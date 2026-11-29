@@ -14,6 +14,8 @@ var config = builder.Configuration;
 // ---- Options ------------------------------------------------------------------------------------
 var appOptions = config.GetSection("App").Get<AppOptions>() ?? new AppOptions();
 builder.Services.AddSingleton(appOptions);
+var demoOptions = config.GetSection("Demo").Get<DemoOptions>() ?? new DemoOptions();
+builder.Services.AddSingleton(demoOptions);
 builder.Services.AddSingleton(TimeProvider.System);
 
 // ---- Data ---------------------------------------------------------------------------------------
@@ -125,8 +127,10 @@ static async Task InitializeDatabaseAsync(WebApplication app)
     if (cfg.GetValue("Seed:Content", true))
         await sp.GetRequiredService<ContentSeeder>().SeedAsync(Path.Combine(app.Environment.ContentRootPath, "Content"));
 
-    if (app.Environment.IsDevelopment() && cfg.GetValue("Seed:DemoAccounts", true))
-        await identity.SeedDemoAccountsAsync();
+    // Demo accounts: always available in Development, and on a hosted demo site (Demo:Enabled).
+    var demo = sp.GetRequiredService<DemoOptions>();
+    if (demo.Active(app.Environment) && cfg.GetValue("Seed:DemoAccounts", true))
+        await identity.SeedDemoAccountsAsync(demo.AccountPassword(app.Environment));
 }
 
 /// <summary>Exposed so integration tests can use WebApplicationFactory&lt;Program&gt;.</summary>

@@ -184,6 +184,9 @@ the editor opens on it, plus any other `.jsx`/`.css` files. Learners write real 
 
 ## Deploying to Azure
 
+**Demo site:** `DEMO_PASSWORD=... deploy/deploy-demo.sh` creates everything and deploys; see
+[deploy/README.md](deploy/README.md). The table below is the target production setup.
+
 | Piece | Resource | Notes |
 | --- | --- | --- |
 | API + SPA | App Service (Linux, .NET 10) | Copy `web/dist` (minus `runner.html`) into `wwwroot` before `dotnet publish` |

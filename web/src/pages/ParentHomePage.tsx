@@ -165,7 +165,7 @@ function CreatedNotice({ created, onClose }: { created: CreateChildResponse; onC
       )}
       {created.devConfirmUrl && (
         <p className="text-sm">
-          <strong>Development only:</strong>{' '}
+          <strong>Test site, no email sent:</strong>{' '}
           <a className="link" href={new URL(created.devConfirmUrl).pathname + new URL(created.devConfirmUrl).search}>open the consent link</a>
         </p>
       )}

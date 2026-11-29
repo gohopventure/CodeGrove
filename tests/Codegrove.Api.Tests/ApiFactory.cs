@@ -12,7 +12,7 @@ namespace Codegrove.Api.Tests;
 /// temporary SQLite file. A file rather than a shared in-memory connection, so each request gets its
 /// own connection and concurrent requests behave as they do in production.
 /// </summary>
-public sealed class ApiFactory : WebApplicationFactory<Program>
+public class ApiFactory : WebApplicationFactory<Program>
 {
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"codegrove-test-{Guid.NewGuid():N}.db");
 
@@ -21,18 +21,29 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         Converters = { new JsonStringEnumConverter() },
     };
 
+    /// <summary>The hosting environment the app runs in. Subclasses test Demo and Production.</summary>
+    protected virtual string EnvironmentName => "Development";
+
+    /// <summary>Extra settings for subclasses, applied after the defaults below.</summary>
+    protected virtual void Configure(IWebHostBuilder builder) { }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("Database:Provider", "Sqlite");
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={_dbPath}");
         builder.UseSetting("Seed:DemoAccounts", "false");
         builder.UseSetting("Jobs:Enabled", "false");
         builder.UseSetting("RateLimits:AuthPerMinute", "1000");
+        Configure(builder);
     }
 
+    // https, because outside Development the auth cookie is Secure and wouldn't be sent over http.
     public HttpClient NewClient() =>
-        CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true, AllowAutoRedirect = false });
+        CreateClient(new WebApplicationFactoryClientOptions
+        {
+            HandleCookies = true, AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost"),
+        });
 
     protected override void Dispose(bool disposing)
     {

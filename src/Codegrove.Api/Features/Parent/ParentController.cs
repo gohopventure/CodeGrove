@@ -55,6 +55,7 @@ public sealed class ParentController(
     ConsentService consent,
     ProgressService progress,
     IWebHostEnvironment env,
+    DemoOptions demo,
     TimeProvider clock) : ControllerBase
 {
     [HttpGet("children")]
@@ -84,8 +85,9 @@ public sealed class ParentController(
         if (!result.Succeeded)
             return ValidationProblem(new ValidationProblemDetails(result.Errors.ToDictionary(kv => kv.Key, kv => kv.Value)));
 
-        // The confirm link is only echoed back in Development so you can test without an inbox.
-        var devUrl = env.IsDevelopment() ? result.ConfirmUrl : null;
+        // The confirm link is only echoed back in Development and on a demo site (which sends no
+        // email), so you can test without an inbox. Never on a site with real families.
+        var devUrl = demo.Active(env) ? result.ConfirmUrl : null;
         return Created($"/api/parent/children/{result.Child!.Id}",
             new CreateChildResponse(await Summary(result.Child.Id, ct), result.ConsentRequired, devUrl));
     }

@@ -3,6 +3,9 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useLogout, useMe } from '../api/queries';
 import type { Me } from '../api/types';
 
+/** Set at build time (VITE_DEMO=true) for the hosted demo site. */
+const IS_DEMO_SITE = import.meta.env.VITE_DEMO === 'true';
+
 /** Applies the audience theme and accessibility preferences to <html>. */
 function useDocumentTheme(me: Me | null | undefined) {
   useEffect(() => {
@@ -28,6 +31,13 @@ export function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 btn-primary">
         Skip to main content
       </a>
+
+      {IS_DEMO_SITE && (
+        <p role="note" className="bg-surface-2 px-4 py-2 text-center text-sm">
+          <strong>Demo site.</strong> Please don't enter real names or a real child's details.
+          Accounts and progress here may be reset at any time.
+        </p>
+      )}
 
       <header className="border-b border-line bg-surface">
         <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">

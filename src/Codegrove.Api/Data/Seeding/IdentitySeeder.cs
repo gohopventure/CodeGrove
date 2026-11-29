@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Codegrove.Api.Data.Seeding;
 
-/// <summary>Creates roles everywhere, and demo accounts in Development only.</summary>
+/// <summary>Creates roles everywhere, and demo accounts in Development or on a demo site.</summary>
 public sealed class IdentitySeeder(
     RoleManager<IdentityRole<Guid>> roles,
     UserManager<AppUser> users,
@@ -24,16 +24,17 @@ public sealed class IdentitySeeder(
 
     /// <summary>
     /// Demo family for local testing: a parent, an Explorer child (consent already granted),
-    /// a Builder teen and an admin. All share <see cref="DemoPassword"/>. Never runs outside Development.
+    /// a Builder teen and an admin. All share one password: <see cref="DemoPassword"/> in Development,
+    /// Demo:Password on a demo site. Existing accounts are left as they are (their password too).
     /// </summary>
-    public async Task SeedDemoAccountsAsync()
+    public async Task SeedDemoAccountsAsync(string password)
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        var parent = await EnsureUser("parent@example.com", "parent@example.com", AgeBand.Adult, null, null, Roles.Parent);
-        await EnsureUser("admin@example.com", "admin@example.com", AgeBand.Adult, null, null, Roles.Admin);
+        var parent = await EnsureUser("parent@example.com", "parent@example.com", AgeBand.Adult, null, null, Roles.Parent, password);
+        await EnsureUser("admin@example.com", "admin@example.com", AgeBand.Adult, null, null, Roles.Admin, password);
 
-        var explorer = await EnsureUser("PixelFox42", null, AgeBand.Explorer, (short)(now.Year - 11), 3, Roles.Learner);
-        var builder = await EnsureUser("ByteRunner", null, AgeBand.Builder, (short)(now.Year - 15), 6, Roles.Learner);
+        var explorer = await EnsureUser("PixelFox42", null, AgeBand.Explorer, (short)(now.Year - 11), 3, Roles.Learner, password);
+        var builder = await EnsureUser("ByteRunner", null, AgeBand.Builder, (short)(now.Year - 15), 6, Roles.Learner, password);
 
         foreach (var child in new[] { explorer, builder })
         {
@@ -56,7 +57,7 @@ public sealed class IdentitySeeder(
         await db.SaveChangesAsync();
     }
 
-    private async Task<AppUser> EnsureUser(string userName, string? email, AgeBand band, short? birthYear, byte? birthMonth, string role)
+    private async Task<AppUser> EnsureUser(string userName, string? email, AgeBand band, short? birthYear, byte? birthMonth, string role, string password)
     {
         var user = await users.FindByNameAsync(userName);
         if (user is not null) return user;
@@ -67,7 +68,7 @@ public sealed class IdentitySeeder(
             AgeBand = band, BirthYear = birthYear, BirthMonth = birthMonth,
             Status = AccountStatus.Active, CreatedAt = clock.GetUtcNow().UtcDateTime,
         };
-        var result = await users.CreateAsync(user, DemoPassword);
+        var result = await users.CreateAsync(user, password);
         if (!result.Succeeded)
             throw new InvalidOperationException($"Demo user {userName}: {string.Join(", ", result.Errors.Select(e => e.Description))}");
         await users.AddToRoleAsync(user, role);
