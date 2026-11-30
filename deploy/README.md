@@ -71,6 +71,23 @@ Static Web Apps headers: every challenge kind passed in both bands, with no cons
 - **Database first-connect timeout:** rerun the deploy, or restart the app:
   `az webapp restart -g codegrove-demo-rg -n <app>`.
 
+## No App Service quota? Use Container Apps
+
+New subscriptions often have 0 App Service (B1) instances, and `deploy-demo.sh` then fails with
+`SubscriptionIsOverQuotaForSku`. Request quota (portal: Help + support, Service and subscription
+limits, App Service), or deploy the same build to Azure Container Apps instead:
+
+```bash
+DEMO_PASSWORD='choose-a-password' deploy/deploy-demo-aca.sh
+```
+
+Same database, preview origin and demo mode; the app runs in a container built in Azure
+(`az acr build`, no Docker needed locally) from `deploy/container/Dockerfile`, on one replica that stays
+warm (`MIN_REPLICAS=0` lets it sleep when idle: cheaper, but the first visit is slow). The address is
+`https://codegrove-demo-<id>.<region-id>.azurecontainerapps.io`. Logs:
+`az containerapp logs show -g codegrove-demo-rg -n <app> --tail 100`. Templates: `azure/main-aca.bicep`.
+Container Apps keeps sign-in keys inside the container, so a restart or redeploy signs everyone out.
+
 ## Files
 
 - `azure/main.bicep`: the resources above.

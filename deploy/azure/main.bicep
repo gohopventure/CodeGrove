@@ -27,6 +27,10 @@ param previewLocation string = 'centralus'
 @description('SQL administrator login.')
 param sqlAdminLogin string = 'cgadmin'
 
+@description('App Service plan size. B1 is the default; F1 is free but limited to 60 CPU minutes a day and has no Always On (use it only while waiting for B1 quota).')
+@allowed(['F1', 'B1', 'B2', 'S1', 'P0v3'])
+param appSku string = 'B1'
+
 @secure()
 @description('SQL administrator password (the deploy script generates one).')
 param sqlAdminPassword string
@@ -86,7 +90,7 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   name: '${baseName}-plan'
   location: location
   kind: 'linux'
-  sku: { name: 'B1', tier: 'Basic' }
+  sku: { name: appSku }
   properties: { reserved: true }
 }
 
@@ -99,7 +103,7 @@ resource web 'Microsoft.Web/sites@2023-12-01' = {
     httpsOnly: true
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0'
-      alwaysOn: true
+      alwaysOn: appSku != 'F1' // the Free tier doesn't allow Always On
       http20Enabled: true
       minTlsVersion: '1.2'
       ftpsState: 'Disabled'

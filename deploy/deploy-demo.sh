@@ -6,6 +6,7 @@
 #
 # Usage:
 #   DEMO_PASSWORD='pick-a-password' deploy/deploy-demo.sh [resource-group] [location]
+#   APP_SKU=F1 DEMO_PASSWORD=... deploy/deploy-demo.sh    (plan size; default B1)
 #
 # DEMO_PASSWORD is what you'll share with people trying the demo (PixelFox42, ByteRunner,
 # parent@example.com). It only applies to accounts created on the first run.
@@ -13,6 +14,7 @@ set -euo pipefail
 
 RG="${1:-codegrove-demo-rg}"
 LOCATION="${2:-centralus}"
+APP_SKU="${APP_SKU:-B1}"
 : "${DEMO_PASSWORD:?Set DEMO_PASSWORD (8+ characters) to the password for the demo accounts.}"
 if [[ ${#DEMO_PASSWORD} -lt 8 ]]; then echo "DEMO_PASSWORD needs 8+ characters." >&2; exit 2; fi
 
@@ -40,7 +42,7 @@ fi
 echo "==> Infrastructure (a few minutes on the first run)"
 az deployment group create -g "$RG" -n codegrove-demo \
   --template-file "$ROOT/deploy/azure/main.bicep" \
-  --parameters location="$LOCATION" sqlAdminPassword="$SQL_PASSWORD" demoPassword="$DEMO_PASSWORD" \
+  --parameters location="$LOCATION" sqlAdminPassword="$SQL_PASSWORD" demoPassword="$DEMO_PASSWORD" appSku="$APP_SKU" \
   -o none
 out() { az deployment group show -g "$RG" -n codegrove-demo --query "properties.outputs.$1.value" -o tsv; }
 WEB_APP="$(out webAppName)"; APP_HOST="$(out appHost)"
