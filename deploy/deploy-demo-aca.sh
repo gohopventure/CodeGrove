@@ -69,6 +69,7 @@ echo "Preview: https://$PREVIEW_HOST"
 echo "==> Uploading the preview origin"
 TOKEN="$(az staticwebapp secrets list -n "$PREVIEW_NAME" -g "$RG" --query properties.apiKey -o tsv)"
 npx -y @azure/static-web-apps-cli@2 deploy "$ROOT/deploy/out/preview" \
+  --swa-config-location "$ROOT/deploy/out/preview" \
   --deployment-token "$TOKEN" --env production
 
 echo "==> Building the image in Azure"

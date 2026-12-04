@@ -95,3 +95,10 @@ Container Apps keeps sign-in keys inside the container, so a restart or redeploy
   `deploy/out/preview/` (gitignored). Usable on its own to test a production build locally.
 - `deploy-demo.sh`: infrastructure, package, upload, health check.
 - `preview-host/staticwebapp.config.json`: the preview origin's headers (placeholders replaced by `package.sh`).
+  Only `runner.html`, `csharp-runner/` and `sql-runner/` go to the preview origin, never the app
+  (`package.sh` adds an empty `index.html`, because Static Web Apps won't deploy without one; the
+  catch-all route answers 404 for it). The header CSP can only tighten each page's own meta CSP.
+  `csharp-runner/` and `sql-runner/` get their own CSP because their Web Workers load .wasm from this
+  origin and the header is the worker's only CSP. Their file names aren't fingerprinted, so they're
+  revalidated (`no-cache`). The file can't hold comments: the Static Web Apps CLI rejects any key
+  that isn't in its schema, `$comment` included.

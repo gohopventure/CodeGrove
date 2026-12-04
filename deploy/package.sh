@@ -42,6 +42,9 @@ done
 echo "==> Preview package"
 cp "$DIST/runner.html" "$OUT/preview/"
 cp -R "$DIST/csharp-runner" "$DIST/sql-runner" "$OUT/preview/"
+# Static Web Apps won't deploy a folder without an index.html. Visitors still get a 404 for it
+# (the config's catch-all route), so it never shows anything.
+printf '<!doctype html><title>Codegrove preview</title>\n' > "$OUT/preview/index.html"
 # The committed config has placeholder origins; only the app may frame the runners.
 sed -e "s#https://app.codegrove.example#$APP_ORIGIN#g" \
     -e "s#https://media.codegrove.example#$APP_ORIGIN#g" \
