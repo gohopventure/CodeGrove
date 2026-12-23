@@ -4,6 +4,9 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY . .
+# Files keep the permissions they had on the Mac, and some are readable only by their owner.
+# Without this the non-root user below can't read them and the app crashes on start.
+RUN chmod -R a+rX /app
 # The aspnet image listens on 8080 and has a non-root "app" user.
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Codegrove.Api.dll"]

@@ -62,8 +62,9 @@ echo "==> Uploading the app (it restarts, migrates and seeds; first start takes 
 az webapp deploy -g "$RG" -n "$WEB_APP" --src-path "$ROOT/deploy/out/api.zip" --type zip -o none
 
 echo "==> Waiting for https://$APP_HOST/api/health"
-for i in $(seq 1 60); do
-  if curl -fsS "https://$APP_HOST/api/health" >/dev/null 2>&1; then
+DEADLINE=$((SECONDS + 600))
+while (( SECONDS < DEADLINE )); do
+  if curl -fsS -m 10 "https://$APP_HOST/api/health" >/dev/null 2>&1; then
     echo "Up. Open https://$APP_HOST and log in as PixelFox42, ByteRunner or parent@example.com."
     exit 0
   fi

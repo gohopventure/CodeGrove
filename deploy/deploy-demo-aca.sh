@@ -83,8 +83,9 @@ echo "    (the first start migrates and seeds; this can take several minutes)"
 deploy "$IMAGE"
 
 echo "==> Waiting for https://$APP_HOST/api/health"
-for i in $(seq 1 60); do
-  if curl -fsS "https://$APP_HOST/api/health" >/dev/null 2>&1; then
+DEADLINE=$((SECONDS + 600))
+while (( SECONDS < DEADLINE )); do
+  if curl -fsS -m 10 "https://$APP_HOST/api/health" >/dev/null 2>&1; then
     echo "Up. Open https://$APP_HOST and log in as PixelFox42, ByteRunner or parent@example.com."
     exit 0
   fi
