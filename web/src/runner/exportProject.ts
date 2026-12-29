@@ -16,7 +16,7 @@ import type { Files } from './fullStack';
 /** Versions of what the exported project depends on (kept in step by exportProject.test.ts). */
 export const EXPORT_VERSIONS = {
   dotnet: 'net10.0',
-  efCoreInMemory: '10.0.15',
+  efCoreInMemory: '10.0.16',
   react: '^19.3.1',
   vite: '^8.3.7',
   pluginReact: '^6.3.0',

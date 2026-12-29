@@ -23,7 +23,7 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <!-- Entity Framework Core for Web API lesson 6, with the in-memory provider: SQLite or SQL Server would need
          native code or a network, neither of which the browser sandbox has. See CgEmbedPackageReferences. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
